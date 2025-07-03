@@ -1,0 +1,21 @@
+  body {
+    font-family: 'Open Sans', sans-serif;
+  }
+  h1, h2, h3 {
+    font-family: 'Merriweather', serif;
+  }
+  .dot.active {
+    background-color: #1f2937; /* Tailwind's gray-800 */
+  }
+
+#code-typing::-webkit-scrollbar {
+  display: none;
+}
+
+#code-typing {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+  overflow: hidden;
+}
+
