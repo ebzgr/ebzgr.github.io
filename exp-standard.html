@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee Size Preference Study</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-violet-50 text-gray-800 scroll-smooth">
+
+<div class="fixed top-6 left-6 z-50">
+  <button id="langToggle" class="px-4 py-2 bg-white text-violet-700 border-2 border-violet-700 rounded hover:bg-violet-700 hover:text-white transition-colors duration-300">
+    FR
+  </button>
+</div>
+
+<section class="min-h-screen flex items-center px-6 md:px-16">
+  <div class="max-w-4xl mx-auto py-20 w-full" data-aos="fade-up">
+    <h1 id="titleText" class="text-3xl font-bold mb-6 text-center">Coffee Size Preference Study</h1>
+    <p id="subtitleText" class="text-lg text-center mb-8">
+      We're studying how companies use size labeling to influence your choices. Please choose the size you would typically order.
+    </p>
+
+    <div id="experiment" class="flex flex-col items-center space-y-4"></div>
+    <div id="result" class="mt-10 text-center text-2xl font-semibold text-violet-700"></div>
+  </div>
+</section>
+
+<footer class="bg-gray-900 text-gray-400 text-sm text-center py-4">
+  <p>Thanks for participating — last updated on <span id="lastUpdated">January 15, 2025</span>.</p>
+</footer>
+
+<script>
+  const variantKey = "standard_variant";
+  const choiceKey = "standard_choice";
+
+  const savedChoice = localStorage.getItem(choiceKey);
+  let variant = localStorage.getItem(variantKey);
+  if (!variant) {
+    variant = Math.random() < 0.5 ? "A" : "B";
+    localStorage.setItem(variantKey, variant);
+  }
+
+  const timestamp = new Date().toISOString();
+
+  const container = document.getElementById("experiment");
+  const result = document.getElementById("result");
+  const titleText = document.getElementById("titleText");
+  const subtitleText = document.getElementById("subtitleText");
+  const langToggle = document.getElementById("langToggle");
+
+  const conditions = {
+    A: [
+      { id: "Standard", volume: "15cl", price: 2.00 },
+      { id: "Large", volume: "25cl", price: 3.00 }
+    ],
+    B: [
+      { id: "Small", volume: "15cl", price: 2.00 },
+      { id: "Standard", volume: "25cl", price: 3.00 }
+    ]
+  };
+
+  let isEnglish = true;
+
+  function renderButtons() {
+    container.innerHTML = "";
+    conditions[variant].forEach(option => {
+      const btn = document.createElement("button");
+      btn.className = `w-64 py-3 px-6 rounded-md shadow-md text-lg font-semibold border-2 transition transform duration-200 hover:scale-105 bg-violet-600 text-white border-violet-700 hover:bg-violet-700`;
+      btn.innerHTML = `${option.id} (${option.volume}) : €${option.price.toFixed(2)}`;
+      btn.onclick = () => submitChoice(option.id);
+      container.appendChild(btn);
+    });
+  }
+
+  function showResult(choice) {
+    container.innerHTML = "";
+    titleText.innerHTML = "";
+    subtitleText.innerHTML = "";
+    const thanksMsg = isEnglish ? "Thank you!" : "Merci !";
+    const chosenMsg = isEnglish ? "You chose" : "Vous avez choisi";
+    result.innerHTML = `<div class='mt-20 text-center'><div class='text-2xl mb-4'>${chosenMsg}: <strong>${choice}</strong></div><div class='text-xl'>${thanksMsg}</div></div>`;
+  }
+
+  function submitChoice(choice) {
+    localStorage.setItem(variantKey, variant);
+    localStorage.setItem(choiceKey, choice);
+    showResult(choice);
+
+    fetch("https://script.google.com/macros/s/AKfycbxxSFVGOjAXFbGnIkmetFl5pP120x6sGRnXnDTc0Vvgf4K5IC-hM6JKf2-taKLiRzl0/exec", {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        variant,
+        choice,
+        timestamp,
+        userAgent: navigator.userAgent,
+        experiment: "standard_effect"
+      })
+    }).then(() => {
+      console.log("✅ Submitted to Google Sheet");
+    }).catch(err => {
+      console.error("❌ Failed to submit", err);
+    });
+  }
+
+  langToggle.addEventListener("click", () => {
+    isEnglish = !isEnglish;
+    langToggle.textContent = isEnglish ? "FR" : "EN";
+    if (!localStorage.getItem(choiceKey)) {
+      titleText.textContent = isEnglish ? "Coffee Size Preference Study" : "Étude des Préférences de Taille de Café";
+      subtitleText.textContent = isEnglish
+        ? "We're studying how companies use size labeling to influence your choices. Please choose the size you would typically order."
+        : "Nous étudions comment les entreprises utilisent l'étiquetage des tailles pour influencer vos choix. Veuillez choisir la taille que vous commanderiez habituellement.";
+    } else {
+      showResult(localStorage.getItem(choiceKey));
+    }
+  });
+
+  if (savedChoice) {
+    showResult(savedChoice);
+  } else {
+    renderButtons();
+  }
+</script>
+
+<script src="main.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>AOS.init();</script>
+</body>
+</html>
