@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coffee Preference Poll</title>
+  <title>Coffee Shop Menu</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,9 +21,9 @@
 
 <section class="min-h-screen flex items-center px-6 md:px-16">
   <div class="max-w-4xl mx-auto py-20 w-full" data-aos="fade-up">
-    <h1 id="titleText" class="text-3xl font-bold mb-6 text-center">Coffee Preference Poll</h1>
+    <h1 id="titleText" class="text-3xl font-bold mb-6 text-center">Coffee Shop Menu</h1>
     <p id="subtitleText" class="text-lg text-center mb-8">
-      We’re curious about your coffee size preferences. Pick what you’d usually go for.
+      You walk into a coffee shop and see these size options. Which one do you choose?
     </p>
 
     <div id="experiment" class="flex flex-col items-center space-y-4"></div>
@@ -118,10 +118,10 @@ function submitChoice(choice) {
     isEnglish = !isEnglish;
     langToggle.textContent = isEnglish ? "FR" : "EN";
     if (!localStorage.getItem(choiceKey)) {
-      titleText.textContent = isEnglish ? "Coffee Preference Poll" : "Choix de Café";
+      titleText.textContent = isEnglish ? "Coffee Shop Menu" : "Menu du Café";
       subtitleText.textContent = isEnglish
-        ? "We’re curious about your coffee size preferences. Pick what you’d usually go for."
-        : "Nous sommes curieux de connaître vos préférences en matière de café. Lequel choisiriez-vous ?";
+        ? "You walk into a coffee shop and see these size options. Which one do you choose?"
+        : "Vous entrez dans un café et voyez ces options de taille. Laquelle choisissez-vous ?";
     } else {
       showResult(localStorage.getItem(choiceKey));
     }
