@@ -10,21 +10,21 @@
 <body class="text-gray-800 scroll-smooth">
   <!-- COMPARISON SECTION -->
   <section class="min-h-screen flex flex-col items-center justify-center px-6 py-20 bg-violet-100">
-    <h1 class="text-3xl font-bold mb-8 text-center">Two Conditions: Same Product, Different Labels</h1>
-    <p class="mb-12 text-center text-lg max-w-4xl">We tested how labeling affects choice. Half the users saw one condition, half saw the other. The 25cl size was identical in both, but labeled differently.</p>
+    <h1 class="text-3xl font-bold mb-8 text-center">Two Conditions: Same Products, Different Labels</h1>
+    <p class="mb-12 text-center text-lg max-w-4xl">We tested how labeling affects choice. Half the users saw one condition, half saw the other. The 12oz size was identical in both, but labeled differently.</p>
     
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl w-full">
       <!-- Variant A -->
       <div class="bg-white rounded-lg shadow-lg p-8">
-        <h2 class="text-2xl font-bold mb-4 text-center text-violet-700">Condition A: 15cl is "Standard"</h2>
-        <p class="mb-6 text-center text-gray-600">Users saw Standard (15cl) and Large (25cl) options</p>
+        <h2 class="text-2xl font-bold mb-4 text-center text-violet-700">Condition A: 8oz is "Standard"</h2>
+        <p class="mb-6 text-center text-gray-600">Users saw Standard (8oz) and Large (12oz) options for Coffee, Tea, and Latte</p>
         <div id="sectionA" class="flex flex-col items-center space-y-4"></div>
       </div>
       
       <!-- Variant B -->
       <div class="bg-white rounded-lg shadow-lg p-8">
-        <h2 class="text-2xl font-bold mb-4 text-center text-violet-700">Condition B: 25cl is "Standard"</h2>
-        <p class="mb-6 text-center text-gray-600">Users saw Small (15cl) and Standard (25cl) options</p>
+        <h2 class="text-2xl font-bold mb-4 text-center text-violet-700">Condition B: 12oz is "Standard"</h2>
+        <p class="mb-6 text-center text-gray-600">Users saw Small (8oz) and Standard (12oz) options for Coffee, Tea, and Latte</p>
         <div id="sectionB" class="flex flex-col items-center space-y-4"></div>
       </div>
     </div>
@@ -41,12 +41,26 @@
       const response = await fetch("https://script.google.com/macros/s/AKfycbxxSFVGOjAXFbGnIkmetFl5pP120x6sGRnXnDTc0Vvgf4K5IC-hM6JKf2-taKLiRzl0/exec");
       const data = await response.json();
 
-      // Filter for standard effect experiment only
-      const standardData = data.filter(row => 
-        row["experiment"] === "standard_effect"
-      );
+      // Use all data (no filtering needed)
+      const standardData = data;
 
-      const counts = { A: { Small: 0, Standard: 0, Large: 0, total: 0 }, B: { Small: 0, Standard: 0, Large: 0, total: 0 } };
+      // Initialize counts for all possible choices
+      const allChoices = [
+        "Coffee Standard", "Coffee Large", "Coffee Small",
+        "Tea Standard", "Tea Large", "Tea Small", 
+        "Latte Standard", "Latte Large", "Latte Small"
+      ];
+      
+      const counts = { 
+        A: { total: 0 }, 
+        B: { total: 0 } 
+      };
+      
+      // Initialize all choice counts to 0
+      allChoices.forEach(choice => {
+        counts.A[choice] = 0;
+        counts.B[choice] = 0;
+      });
       
       standardData.forEach(row => {
         const v = (row["Variant"] || row["Variant "] || "").trim();
@@ -60,66 +74,118 @@
       const totalA = counts.A.total;
       const totalB = counts.B.total;
       
-      // Calculate metrics for the 25cl option (Large in A, Standard in B)
-      const ratio25clA = counts.A.Large / (totalA || 1);
-      const ratio25clB = counts.B.Standard / (totalB || 1);
-      const increase25cl = ((ratio25clB - ratio25clA) / (ratio25clA || 0.01)) * 100;
+      // Calculate metrics for the 12oz option (Large in A, Standard in B)
+      const ratio12ozA = (counts.A["Coffee Large"] + counts.A["Tea Large"] + counts.A["Latte Large"]) / (totalA || 1);
+      const ratio12ozB = (counts.B["Coffee Standard"] + counts.B["Tea Standard"] + counts.B["Latte Standard"]) / (totalB || 1);
+      const increase12oz = ((ratio12ozB - ratio12ozA) / (ratio12ozA || 0.01)) * 100;
       
       // Calculate average spending per person
-      const avgSpendingA = ((counts.A.Standard * 2.00 + counts.A.Large * 3.00) / (totalA || 1));
-      const avgSpendingB = ((counts.B.Small * 2.00 + counts.B.Standard * 3.00) / (totalB || 1));
+      let totalSpendingA = 0;
+      let totalSpendingB = 0;
+      
+      // Condition A spending calculation
+      totalSpendingA += counts.A["Coffee Standard"] * 2.00;
+      totalSpendingA += counts.A["Coffee Large"] * 3.00;
+      totalSpendingA += counts.A["Tea Standard"] * 2.00;
+      totalSpendingA += counts.A["Tea Large"] * 3.00;
+      totalSpendingA += counts.A["Latte Standard"] * 3.00;
+      totalSpendingA += counts.A["Latte Large"] * 4.00;
+      
+      // Condition B spending calculation
+      totalSpendingB += counts.B["Coffee Small"] * 2.00;
+      totalSpendingB += counts.B["Coffee Standard"] * 3.00;
+      totalSpendingB += counts.B["Tea Small"] * 2.00;
+      totalSpendingB += counts.B["Tea Standard"] * 3.00;
+      totalSpendingB += counts.B["Latte Small"] * 3.00;
+      totalSpendingB += counts.B["Latte Standard"] * 4.00;
+      
+      const avgSpendingA = totalSpendingA / (totalA || 1);
+      const avgSpendingB = totalSpendingB / (totalB || 1);
       const increaseSpending = ((avgSpendingB - avgSpendingA) / (avgSpendingA || 0.01)) * 100;
       
-      // Calculate average volume consumed
-      const avgClA = ((counts.A.Standard * 15 + counts.A.Large * 25) / (totalA || 1));
-      const avgClB = ((counts.B.Small * 15 + counts.B.Standard * 25) / (totalB || 1));
-      const increaseCl = ((avgClB - avgClA) / (avgClA || 0.01)) * 100;
+      // Calculate average volume consumed (in oz)
+      let totalOzA = 0;
+      let totalOzB = 0;
+      
+      // Condition A volume calculation
+      totalOzA += counts.A["Coffee Standard"] * 8;
+      totalOzA += counts.A["Coffee Large"] * 12;
+      totalOzA += counts.A["Tea Standard"] * 8;
+      totalOzA += counts.A["Tea Large"] * 12;
+      totalOzA += counts.A["Latte Standard"] * 8;
+      totalOzA += counts.A["Latte Large"] * 12;
+      
+      // Condition B volume calculation
+      totalOzB += counts.B["Coffee Small"] * 8;
+      totalOzB += counts.B["Coffee Standard"] * 12;
+      totalOzB += counts.B["Tea Small"] * 8;
+      totalOzB += counts.B["Tea Standard"] * 12;
+      totalOzB += counts.B["Latte Small"] * 8;
+      totalOzB += counts.B["Latte Standard"] * 12;
+      
+      const avgOzA = totalOzA / (totalA || 1);
+      const avgOzB = totalOzB / (totalB || 1);
+      const increaseOz = ((avgOzB - avgOzA) / (avgOzA || 0.01)) * 100;
 
+      // Display results for Condition A
       const sectionA = document.getElementById("sectionA");
-      [
-        { label: "Standard – 15cl – €2.00", key: "Standard" },
-        { label: "Large – 25cl – €3.00", key: "Large" }
-      ].forEach(option => {
+      const conditionAChoices = [
+        { label: "Coffee Standard (8oz) - €2.00", key: "Coffee Standard" },
+        { label: "Coffee Large (12oz) - €3.00", key: "Coffee Large" },
+        { label: "Tea Standard (8oz) - €2.00", key: "Tea Standard" },
+        { label: "Tea Large (12oz) - €3.00", key: "Tea Large" },
+        { label: "Latte Standard (8oz) - €3.00", key: "Latte Standard" },
+        { label: "Latte Large (12oz) - €4.00", key: "Latte Large" }
+      ];
+      
+      conditionAChoices.forEach(option => {
         const percent = ((counts.A[option.key] / counts.A.total) * 100).toFixed(1);
         const div = document.createElement("div");
-        div.className = "w-64 py-3 px-6 rounded-md bg-white text-center border-2 border-violet-700 text-lg font-semibold shadow";
-        div.innerHTML = `${option.label}<br><span class='text-violet-700'>${percent}% chose this</span>`;
+        div.className = "w-72 py-2 px-4 rounded-md bg-gray-50 text-center border border-violet-300 text-sm font-medium shadow-sm";
+        div.innerHTML = `${option.label}<br><span class='text-violet-700 font-semibold'>${percent}%</span>`;
         sectionA.appendChild(div);
       });
 
+      // Display results for Condition B
       const sectionB = document.getElementById("sectionB");
-      [
-        { label: "Small – 15cl – €2.00", key: "Small" },
-        { label: "Standard – 25cl – €3.00", key: "Standard" }
-      ].forEach(option => {
+      const conditionBChoices = [
+        { label: "Coffee Small (8oz) - €2.00", key: "Coffee Small" },
+        { label: "Coffee Standard (12oz) - €3.00", key: "Coffee Standard" },
+        { label: "Tea Small (8oz) - €2.00", key: "Tea Small" },
+        { label: "Tea Standard (12oz) - €3.00", key: "Tea Standard" },
+        { label: "Latte Small (8oz) - €3.00", key: "Latte Small" },
+        { label: "Latte Standard (12oz) - €4.00", key: "Latte Standard" }
+      ];
+      
+      conditionBChoices.forEach(option => {
         const percent = ((counts.B[option.key] / counts.B.total) * 100).toFixed(1);
         const div = document.createElement("div");
-        div.className = "w-64 py-3 px-6 rounded-md bg-white text-center border-2 border-violet-700 text-lg font-semibold shadow";
-        div.innerHTML = `${option.label}<br><span class='text-violet-700'>${percent}% chose this</span>`;
+        div.className = "w-72 py-2 px-4 rounded-md bg-gray-50 text-center border border-violet-300 text-sm font-medium shadow-sm";
+        div.innerHTML = `${option.label}<br><span class='text-violet-700 font-semibold'>${percent}%</span>`;
         sectionB.appendChild(div);
       });
 
       document.getElementById("impact").innerHTML = `
         <div class="bg-white p-6 rounded-lg shadow-sm border border-violet-200 flex flex-col items-center">
-          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-violet-100 text-violet-700 text-3xl mb-4" title="The Standard label was moved from 15cl to 25cl">
+          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-violet-100 text-violet-700 text-3xl mb-4" title="The Standard label was moved from 8oz to 12oz">
             <i class="fas fa-tag"></i>
           </div>
           <div class="text-xl font-semibold mb-1">Label Manipulation</div>
-          <div class="text-sm text-gray-600 max-w-xs">The "Standard" label was moved from 15cl to 25cl — making the expensive option seem normal and expected.</div>
+          <div class="text-sm text-gray-600 max-w-xs">The "Standard" label was moved from 8oz to 12oz — making the expensive option seem normal and expected.</div>
         </div>
         <div class="bg-white p-6 rounded-lg shadow-sm border border-red-200 flex flex-col items-center">
-          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-red-100 text-red-600 text-3xl mb-4" title="Average spending increased when 25cl was labeled Standard">
+          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-red-100 text-red-600 text-3xl mb-4" title="Average spending increased when 12oz was labeled Standard">
             <i class="fas fa-euro-sign"></i>
           </div>
           <div class="text-xl font-semibold mb-1">+${increaseSpending.toFixed(1)}% more spending</div>
           <div class="text-sm text-gray-600 max-w-xs">From €${avgSpendingA.toFixed(2)} to €${avgSpendingB.toFixed(2)} average. The "Standard" label increased spending per person.</div>
         </div>
         <div class="bg-white p-6 rounded-lg shadow-sm border border-orange-200 flex flex-col items-center">
-          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-orange-100 text-orange-600 text-3xl mb-4" title="Average consumption increased when 25cl was labeled Standard">
+          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-orange-100 text-orange-600 text-3xl mb-4" title="Average consumption increased when 12oz was labeled Standard">
             <i class="fas fa-coffee"></i>
           </div>
-          <div class="text-xl font-semibold mb-1">+${increaseCl.toFixed(1)}% more consumption</div>
-          <div class="text-sm text-gray-600 max-w-xs">From ${avgClA.toFixed(1)}cl to ${avgClB.toFixed(1)}cl average. The "Standard" label increased coffee consumption.</div>
+          <div class="text-xl font-semibold mb-1">+${increaseOz.toFixed(1)}% more consumption</div>
+          <div class="text-sm text-gray-600 max-w-xs">From ${avgOzA.toFixed(1)}oz to ${avgOzB.toFixed(1)}oz average. The "Standard" label increased beverage consumption.</div>
         </div>`;
     }
 

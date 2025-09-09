@@ -56,12 +56,20 @@
 
   const conditions = {
     A: [
-      { id: "Standard", volume: "15cl", price: 2.00 },
-      { id: "Large", volume: "25cl", price: 3.00 }
+      { id: "Coffee Standard", volume: "8oz", price: 2.00 },
+      { id: "Coffee Large", volume: "12oz", price: 3.00 },
+      { id: "Tea Standard", volume: "8oz", price: 2.00 },
+      { id: "Tea Large", volume: "12oz", price: 3.00 },
+      { id: "Latte Standard", volume: "8oz", price: 3.00 },
+      { id: "Latte Large", volume: "12oz", price: 4.00 }
     ],
     B: [
-      { id: "Small", volume: "15cl", price: 2.00 },
-      { id: "Standard", volume: "25cl", price: 3.00 }
+      { id: "Coffee Small", volume: "8oz", price: 2.00 },
+      { id: "Coffee Standard", volume: "12oz", price: 3.00 },
+      { id: "Tea Small", volume: "8oz", price: 2.00 },
+      { id: "Tea Standard", volume: "12oz", price: 3.00 },
+      { id: "Latte Small", volume: "8oz", price: 3.00 },
+      { id: "Latte Standard", volume: "12oz", price: 4.00 }
     ]
   };
 
@@ -69,12 +77,40 @@
 
   function renderButtons() {
     container.innerHTML = "";
+    
+    // Group options by drink type
+    const groupedOptions = {};
     conditions[variant].forEach(option => {
-      const btn = document.createElement("button");
-      btn.className = `w-64 py-3 px-6 rounded-md shadow-md text-lg font-semibold border-2 transition transform duration-200 hover:scale-105 bg-violet-600 text-white border-violet-700 hover:bg-violet-700`;
-      btn.innerHTML = `${option.id} (${option.volume}) : €${option.price.toFixed(2)}`;
-      btn.onclick = () => submitChoice(option.id);
-      container.appendChild(btn);
+      const drinkType = option.id.split(' ')[0]; // Coffee, Tea, or Latte
+      if (!groupedOptions[drinkType]) {
+        groupedOptions[drinkType] = [];
+      }
+      groupedOptions[drinkType].push(option);
+    });
+    
+    // Create sections for each drink type
+    Object.keys(groupedOptions).forEach(drinkType => {
+      const section = document.createElement("div");
+      section.className = "mb-6";
+      
+      const title = document.createElement("h3");
+      title.className = "text-xl font-semibold mb-3 text-center text-gray-700";
+      title.textContent = drinkType;
+      section.appendChild(title);
+      
+      const optionsContainer = document.createElement("div");
+      optionsContainer.className = "flex flex-col items-center space-y-2";
+      
+      groupedOptions[drinkType].forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = `w-64 py-3 px-6 rounded-md shadow-md text-lg font-semibold border-2 transition transform duration-200 hover:scale-105 bg-violet-600 text-white border-violet-700 hover:bg-violet-700`;
+        btn.innerHTML = `${option.id.split(' ')[1]} (${option.volume}) : €${option.price.toFixed(2)}`;
+        btn.onclick = () => submitChoice(option.id);
+        optionsContainer.appendChild(btn);
+      });
+      
+      section.appendChild(optionsContainer);
+      container.appendChild(section);
     });
   }
 
@@ -101,8 +137,7 @@
         variant,
         choice,
         timestamp,
-        userAgent: navigator.userAgent,
-        experiment: "standard_effect"
+        userAgent: navigator.userAgent
       })
     }).then(() => {
       console.log("✅ Submitted to Google Sheet");
